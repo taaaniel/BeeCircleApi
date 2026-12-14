@@ -52,12 +52,22 @@ api.MapGet("/circles/{id}", (int id) =>
 
 api.MapPost("/circles", (CreateCircleRequest request) =>
 {
+    if (string.IsNullOrWhiteSpace(request.Name))
+    {
+        return Results.BadRequest("Name is required.");
+    }
+    if (request.Name.Length > 100)
+    {
+        return Results.BadRequest("Name cannot exceed 100 characters.");
+    }
+
     var newCircle = new Circle
     {
         Id = circles.Max(c => c.Id) + 1,
         Name = request.Name,
         Description = request.Description
     };
+    
     circles.Add(newCircle);
     return Results.Created($"/api/circles/{newCircle.Id}", newCircle);
 }).WithName("CreateCircle");

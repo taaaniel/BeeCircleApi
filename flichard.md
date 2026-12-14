@@ -448,3 +448,51 @@
 **Odpowiedź:** Serwer napotkał nieoczekiwany błąd we własnym działaniu.
 
 **Wyjaśnienie:** `500` nie oznacza błędnego parametru wysłanego przez klienta. Może oznaczać wyjątek, brak bazy lub konfiguracji. Wyjątki nie powinny być zwracane klientowi bezpośrednio jako szczegóły implementacji. Backend powinien prowadzić logi i odsyłać kontrolowane `500` lub odpowiedni problem details.
+
+## 71. Czym jest walidacja danych wejściowych?
+
+**Odpowiedź:** Sprawdzaniem po stronie serwera, czy dane od klienta spełniają reguły, zanim zostaną użyte lub zapisane.
+
+**Wyjaśnienie:** Klient, np. frontend albo Swagger, może wysłać cokolwiek: pustą nazwę, same spacje, zbyt długi tekst lub `null`. Serwer nie może ufać, że ktoś już te dane sprawdził. W `POST /api/circles` sprawdzamy `request.Name` przed utworzeniem koła, więc niepoprawne dane nie trafiają do listy.
+
+## 72. Jaki kod i odpowiedź zwracamy, gdy dane od klienta są błędne?
+
+**Odpowiedź:** `400 Bad Request` z krótkim komunikatem, co jest nie tak.
+
+**Wyjaśnienie:** `400` oznacza: żądanie jest błędne, popraw dane i wyślij je jeszcze raz. W kodzie piszemy `return Results.BadRequest("Name is required.");`. Komunikat pomaga klientowi zrozumieć błąd. `return` kończy funkcję, więc dalsze linie, np. dodanie do listy i `201`, w ogóle się nie wykonują.
+
+## 73. Czym jest `Results` w ASP.NET Core?
+
+**Odpowiedź:** Klasą z gotowymi metodami, które tworzą odpowiedzi HTTP z określonym kodem statusu.
+
+**Wyjaśnienie:** `Results.Ok(x)` daje 200, `Results.Created(adres, x)` daje 201, `Results.BadRequest("...")` daje 400, a `Results.NotFound()` daje 404. `TypedResults` robi to samo, ale zwraca dokładniejszy typ, który lepiej opisuje odpowiedź w Swaggerze. Na początku nauki można traktować je jako to samo.
+
+## 74. Jak sprawdzić długość tekstu w C#?
+
+**Odpowiedź:** Właściwością `.Length`, np. `request.Name.Length`.
+
+**Wyjaśnienie:** `Length` zwraca liczbę znaków jako `int`, razem ze spacjami, więc `"ab c"` ma długość 4. Można ją porównać z limitem: `if (request.Name.Length > 100)`. Uwaga: dla `null` użycie `.Length` kończy się błędem, dlatego najpierw sprawdzamy, czy tekst nie jest pusty.
+
+## 75. Co robi `string.IsNullOrWhiteSpace(tekst)`?
+
+**Odpowiedź:** Zwraca `true`, gdy tekst jest `null`, pusty lub składa się tylko z białych znaków, np. spacji.
+
+**Wyjaśnienie:** To najprostszy sposób, by sprawdzić, czy wymagane pole zostało naprawdę wypełnione. Samo porównanie `Name == ""` nie wykryłoby `null` ani nazwy `"   "`. W naszym `POST` ta metoda odrzuca pustą nazwę komunikatem `Name is required.`.
+
+## 76. Dlaczego sprawdzenie pustej nazwy musi być pierwsze?
+
+**Odpowiedź:** Bo kolejne sprawdzenia, np. `Name[0]` lub `Name.Length`, zakończyłyby się błędem dla pustego lub `null` tekstu.
+
+**Wyjaśnienie:** Pusty tekst nie ma żadnego znaku, więc `Name[0]` nie ma czego zwrócić. Skończyłoby się to wyjątkiem i kodem `500 Internal Server Error` zamiast czytelnego `400`. Kolejność walidacji ma więc znaczenie: najpierw sprawdzamy, czy wartość w ogóle istnieje, dopiero potem jej szczegóły.
+
+## 77. Dlaczego walidujemy `request`, zanim utworzymy `newCircle`?
+
+**Odpowiedź:** Bo nie ma sensu budować obiektu, który za chwilę odrzucimy, a przed utworzeniem `newCircle` jeszcze nie istnieje.
+
+**Wyjaśnienie:** Sprawdzamy to, co przysłał klient, czyli `request.Name`. Gdy dane są złe, kończymy funkcję przez `return Results.BadRequest(...)`. Dopiero poprawne dane przechodzą do `new Circle`, dodania do listy i odpowiedzi `201`.
+
+## 78. Dlaczego po zmianie kodu aplikacja uruchomiona przez `dotnet run` nie zmienia zachowania?
+
+**Odpowiedź:** Bo `dotnet run` buduje program raz przy starcie i nie obserwuje późniejszych zmian w plikach.
+
+**Wyjaśnienie:** Po zapisaniu zmian trzeba zatrzymać aplikację (Ctrl+C) i uruchomić ją ponownie. Wtedy `dotnet run` zbuduje nową wersję. Komenda `dotnet watch` sama przebudowuje i restartuje aplikację po każdej zapisanej zmianie. Jeśli Swagger zachowuje się po staremu, zwykle działa stara wersja programu.

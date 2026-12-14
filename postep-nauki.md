@@ -1,6 +1,6 @@
 # BeeCircle backend: postęp nauki
 
-Ostatnia aktualizacja: 2026-12-10.
+Ostatnia aktualizacja: 2026-12-14.
 
 ## Jak pracujemy
 
@@ -63,7 +63,13 @@ Dodano także `POST /api/circles` z osobnym DTO `CreateCircleRequest`. JSON zost
 
 Dodano również część operacji aktualizacji. DTO `UpdateCircleRequest` używa opcjonalnych właściwości `string? Name` i `string? Description`, dzięki czemu endpoint `PATCH` może zmienić tylko przekazane pola. Pole `Name` pozostaje bez zmiany, gdy klient przesła tylko `Description`, i odwrotnie. Dane nadal są przechowywane tylko w pamięci i znikają po restarcie procesu.
 
-Jutro przejdziemy do walidacji danych wejściowych i sprawdzania nazwy oraz opisu przed utworzeniem lub zmianą koła. Następnie dodamy trwałą bazę danych i zastąpimy listę operacjami na danych.
+Rozpoczęto walidację danych wejściowych. W `POST /api/circles` użytkownik samodzielnie dodał sprawdzenia `request.Name` przed utworzeniem koła: pusta nazwa (`string.IsNullOrWhiteSpace`) oraz nazwa dłuższa niż 100 znaków. Oba przypadki zwracają `400 Bad Request` przez `Results.BadRequest("...")`. Pusta nazwa została przetestowana w Swaggerze i zwraca `400` z komunikatem `Name is required.`. Zauważył też, że po zmianie kodu trzeba zrestartować `dotnet run`, a walidacja musi używać `request`, bo `newCircle` jeszcze nie istnieje.
+
+Ustalone reguły dla `Name`: nie może być puste, maksymalnie 100 znaków (użytkownik zdecydował o 100, mimo propozycji 50), bez spacji i białych znaków na początku i końcu oraz bez znaków specjalnych na początku i końcu (dozwolone litery, w tym polskie, i cyfry). Reguły dla `Description` nie zostały jeszcze ustalone.
+
+Następny krok: dodać sprawdzenie spacji na brzegach przez porównanie `request.Name` z `request.Name.Trim()`, potem sprawdzenie pierwszego i ostatniego znaku przez `Name[0]`, `Name[^1]` i `char.IsLetterOrDigit`. Przetestować: `" Ula"`, `"Ula "`, `"Ula"`, nazwę ze 101 znakami. Dalej: ustalić reguły dla `Description`, ta sama walidacja w `PATCH` (gdzie `null` oznacza „nie zmieniaj”), ładniejszy format błędów (`Results.ValidationProblem`), a potem trwała baza danych zamiast listy.
+
+Uruchamianie na Macu: SDK .NET 10.0.405 jest w `~/.dotnet`. Wystarczy `cd src/BeeCircle.Api` i `dotnet run` (profil `http`, port 5268) albo `dotnet watch`. Debugowanie F5 w VS Code nie działa, bo rozszerzenia C# i C# Dev Kit nie ładują się na tym komputerze. Konfiguracja w `.vscode/` wskazuje teraz `~/.dotnet` (wcześniej ścieżki z Windowsa).
 
 Przy sprawdzaniu formatu czasu zwróć uwagę, że dotychczasowe API zwracało poprawne UTC jako `+00:00`, a dokument konwencji wspomina także zapis z `Z`. Nie zmieniaj formatu bez sprawdzenia kontraktu i rzeczywistych wymagań frontendu.
 
@@ -83,6 +89,8 @@ To lista do powtórki, a nie założenie, że wszystko jest już opanowane:
 - Uruchomić aplikację, sprawdzić endpoint i przeczytać podstawowy komunikat błędu kompilacji.
 - Wyjaśnić różnicę między klasą a rekordem oraz między `public`, `private`, `get` i `set`.
 - Utworzyć `List<T>`, dodać obiekty do listy i rozumieć dane przechowywane tylko w pamięci.
+- Wyjaśnić, czym jest walidacja, kiedy zwracamy `400`, do czego służy `Results` i dlaczego sprawdzenie pustej nazwy musi być pierwsze.
+- Sprawdzić długość tekstu przez `.Length` i wiedzieć, że po zmianie kodu `dotnet run` trzeba zrestartować.
 
 ## Wskazówka na nową rozmowę
 

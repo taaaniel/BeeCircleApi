@@ -14,8 +14,8 @@
       "env": {
         "ASPNETCORE_ENVIRONMENT": "Development",
         "ASPNETCORE_URLS": "http://localhost:5268",
-        "DOTNET_ROOT": "${workspaceFolder}\\.dotnet",
-        "PATH": "${workspaceFolder}\\.dotnet;${env:PATH}"
+        "DOTNET_ROOT": "${userHome}/.dotnet",
+        "PATH": "${userHome}/.dotnet:${env:PATH}"
       },
       "serverReadyAction": {
         "action": "openExternally",

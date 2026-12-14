@@ -4,10 +4,10 @@
     {
       "label": "build BeeCircle.Api (local .dotnet)",
       "type": "shell",
-      "command": "${workspaceFolder}\\.dotnet\\dotnet.exe",
+      "command": "${userHome}/.dotnet/dotnet",
       "args": [
         "build",
-        "${workspaceFolder}\\src\\BeeCircle.Api\\BeeCircle.Api.csproj"
+        "${workspaceFolder}/src/BeeCircle.Api/BeeCircle.Api.csproj"
       ],
       "group": {
         "kind": "build",
